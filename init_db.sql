@@ -50,7 +50,7 @@ CREATE TABLE IF NOT EXISTS lokasi (
 );
 
 -- Asset History table
-CREATE TABLE IF NOT EXISTS asset_history (
+CREATE TABLE IF NOT EXISTS asset_histories (
     id SERIAL PRIMARY KEY,
     event_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     description TEXT NOT NULL,
