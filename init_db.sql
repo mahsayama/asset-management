@@ -1,8 +1,8 @@
 -- =============================================
--- Asset Management CI3 - Database Schema
+-- Asset Management CI4 - Database Schema
 -- =============================================
 
--- Users table (for CI3 auth)
+-- Users table (for auth)
 CREATE TABLE IF NOT EXISTS users (
     id SERIAL PRIMARY KEY,
     name VARCHAR(100) NOT NULL,

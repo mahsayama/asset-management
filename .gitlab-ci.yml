@@ -1,3 +1,9 @@
+# CI/CD DIMATIKAN SEMENTARA: tidak ada pipeline yang dibuat.
+# Isi di bawah masih alur Docker lama (dockerfile sudah dihapus), tulis ulang sebelum dihidupkan lagi.
+workflow:
+  rules:
+    - when: never
+
 image: docker:24.0.5
 services:
   - docker:24.0.5-dind

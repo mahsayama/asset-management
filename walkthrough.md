@@ -1,15 +1,16 @@
-# 📦 IT Asset Management System (CodeIgniter 3 + HTMX)
+# 📦 IT Asset Management System (CodeIgniter 4 + HTMX)
 
-Dokumentasi lengkap panduan penggunaan (*How to Use*), arsitektur sistem, *tech stack*, skema basis data, serta panduan operasional & **1-Click Deployment** pada Ubuntu 24.04 Server.
+Dokumentasi lengkap panduan penggunaan (*How to Use*), arsitektur sistem, *tech stack*, skema basis data, serta panduan instalasi di server **AlmaLinux 10.2+**.
 
 ---
 
 ## 🛠️ Tech Stack & Architecture
 
 ### **Backend Framework & Core:**
-- **PHP**: ^7.4 / ^8.2 (Compatible dengan PHP 7.4 production server & XAMPP PHP 8.2 local)
-- **Framework**: CodeIgniter 3.1.13 (`application/` MVC pattern)
-- **Database Support**: PostgreSQL (Production) / SQLite3 `db.sqlite3` & MySQL / MariaDB (Local XAMPP via PDO/SQLite/MySQLi drivers)
+- **PHP**: ^8.5 (ekstensi: `intl`, `mbstring`, `pgsql`, `gd`, `zip`, `xml`, dan `sqlite3` bila memakai SQLite)
+- **Framework**: CodeIgniter 4.7 (`app/` MVC pattern, web root di `public/`)
+- **Database Support**: PostgreSQL (Production) / SQLite3 `db.sqlite3` (Local)
+- **Zona waktu**: Asia/Jakarta (`app/Config/App.php`)
 
 ### **Frontend & UI/UX:**
 - **HTML5 & Vanilla CSS3**: Custom responsive design system dengan Inter typography & smooth micro-animations.
@@ -21,7 +22,7 @@ Dokumentasi lengkap panduan penggunaan (*How to Use*), arsitektur sistem, *tech 
 - **SweetAlert2 11**: Pop-up modal konfirmasi hapus single/bulk aset yang interaktif.
 
 ### **Libraries & Tools:**
-- **PhpOffice / PhpSpreadsheet 1.29**: Import spreadsheet data aset masal (`.xlsx` / `.csv`) & export template Excel.
+- **PhpOffice / PhpSpreadsheet 5.12**: Import spreadsheet data aset masal (`.xlsx` / `.csv`) & export template Excel.
 - **Composer**: PHP dependency manager.
 
 ---
@@ -31,8 +32,8 @@ Dokumentasi lengkap panduan penggunaan (*How to Use*), arsitektur sistem, *tech 
 ### **1. Halaman Login (Authentication)**
 - Akses URL: `http://127.0.0.1:8000/login` atau `http://<SERVER_IP>/login`
 - **Default Credential Admin:**
-  - **Username / Email:** `admin` atau `admin@example.com`
-  - **Password:** `password`
+  - **Username / Email:** `admin` atau `admin@mahsa.com`
+  - **Password:** `admin123` (dari `init_db.sql`, segera ganti lewat menu Settings)
 - **Fitur:**
   - Desain 2-kolom split-screen modern dengan background gradient.
   - **Show/Hide Password:** Klik ikon mata 👁️ untuk melihat atau menyembunyikan kata sandi.
@@ -78,30 +79,65 @@ Dokumentasi lengkap panduan penggunaan (*How to Use*), arsitektur sistem, *tech 
 
 ---
 
-## 💻 1-Click Installation Guide di Server Ubuntu 24.04 (Dev Server)
+## 💻 Instalasi di Server AlmaLinux 10.2+
 
-Proyek ini telah dilengkapi dengan skrip otomatisasi **[setup.sh](file:///e:/MAHSA/PROJECT/asset-manajemen/setup.sh)** dan **[docker-compose.yml](file:///e:/MAHSA/PROJECT/asset-manajemen/docker-compose.yml)**.
+Skrip **[setup.sh](setup.sh)** memasang PHP 8.5 (repo Remi), Apache, dan PostgreSQL 16 langsung di server, tanpa Docker. Aman dijalankan ulang.
 
-### **Langkah Deploy (Cukup 1 Perintah CLI):**
+### **Pindah dari server Docker lama**
 
-1. **Upload / Clone folder proyek ke server Ubuntu 24.04:**
+Ambil dump database **sebelum** container lama dihapus, lalu salin `dump.sql` ke server baru:
+
+```bash
+sudo docker exec asset_management_db pg_dump -U postgres --no-owner --no-privileges asset_db > dump.sql
+```
+
+Sesuaikan nama container, user, dan database bila berbeda. Jangan memakai `backup_asset.sql`, isinya skema Django lama.
+
+### **Langkah Instalasi:**
+
+1. **Clone project ke bawah `/var/www`** (wajib, karena SELinux):
    ```bash
-   git clone <REPOSITORY_URL> /var/www/asset-manajemen
+   sudo dnf -y install git-core
+   sudo git clone <REPOSITORY_URL> /var/www/asset-manajemen
    cd /var/www/asset-manajemen
    ```
 
-2. **Jalankan Skrip Instalasi 1-Klik (`setup.sh`):**
+2. **Jalankan `setup.sh`:**
    ```bash
-   chmod +x setup.sh
-   ./setup.sh
+   sudo bash setup.sh                  # database baru
+   sudo bash setup.sh /path/dump.sql   # database dari server lama
    ```
 
-### **Apa yang Dilakukan Skrip `setup.sh` secara Otomatis?**
-- 1️⃣ Meng-update *system packages* Ubuntu 24.04.
-- 2️⃣ Menginstall **Docker** & **Docker Compose** (jika belum ada di server).
-- 3️⃣ Meng-compile image web (CodeIgniter 3 + PHP 8.2/7.4 Apache) & menjalankan kontainer **PostgreSQL 15**.
-- 4️⃣ Otomatis meng-import skema basis data awal dari **`backup_asset.sql`** ke PostgreSQL.
-- 5️⃣ Menampilkan IP Address dan URL aplikasi yang bisa langsung diakses di browser (`http://<IP_SERVER_KANTOR>`).
+3. **UAT di server** (membuat data uji lalu menghapusnya lagi):
+   ```bash
+   php tests/uat.php http://127.0.0.1 admin 'PASSWORD_ADMIN'
+   ```
+
+### **Yang dilakukan `setup.sh`**
+- Memasang paket dan memastikan PHP yang aktif adalah 8.5.
+- `composer install` sesuai `composer.lock`.
+- Membuat `.env` production dengan password database acak (bila `.env` belum ada).
+- Menyiapkan user dan database PostgreSQL, hanya diisi bila masih kosong.
+- Mengatur SELinux untuk `writable/` dan koneksi database, virtual host Apache, dan firewall port 80.
+
+### **Update versi berikutnya**
+```bash
+sudo git pull
+sudo COMPOSER_ALLOW_SUPERUSER=1 composer install --no-dev --optimize-autoloader
+sudo systemctl reload php-fpm
+```
+
+Log aplikasi: `writable/logs/`. Log web server: `/var/log/httpd/error_log`.
+
+### **Menjalankan di lokal**
+```bash
+cp .env.example .env      # lalu isi koneksi database
+composer install
+php spark serve --port 8000
+```
+
+### **CI/CD**
+Pipeline GitLab dimatikan lewat `workflow: when: never` di `.gitlab-ci.yml`. Isinya masih alur Docker lama dan perlu ditulis ulang sebelum dihidupkan.
 
 ---
 
@@ -109,17 +145,20 @@ Proyek ini telah dilengkapi dengan skrip otomatisasi **[setup.sh](file:///e:/MAH
 
 ```
 asset-manajemen/
-├── application/            # Core CodeIgniter 3 MVC Application
-│   ├── config/             # Routes, Database, Autoload, & Config
-│   ├── controllers/        # Auth, Dashboard, Inventory, Reports, Settings
-│   ├── models/             # User_model, Asset_model, Kategori_model, Lokasi_model, History_model
-│   └── views/              # Header, Sidebar, Footer, & Page Views (Auth, Inventory, Reports, Settings)
-├── composer.json           # PHP Dependency Configuration
-├── docker-compose.yml      # Multi-container Docker Orchestration (Web + PostgreSQL 15)
-├── dockerfile              # Docker Container Build Specification
-├── setup.sh                # 1-Click Deployment Script untuk Ubuntu 24.04
-├── db.sqlite3              # SQLite Database File (Development)
-├── backup_asset.sql        # PostgreSQL Database Backup & Seed Dump
-├── index.php               # Front Controller / Entry Point
-└── walkthrough.md          # Complete User Guide & Documentation
+├── app/                    # Aplikasi CodeIgniter 4
+│   ├── Config/             # Routes, Database, App, Filters, dll.
+│   ├── Controllers/        # Auth, Dashboard, Inventory, Reports, Settings
+│   ├── Filters/            # AuthFilter (wajib login)
+│   ├── Helpers/            # text_helper
+│   ├── Models/             # AssetModel, HistoryModel, KategoriModel, LokasiModel, UserModel
+│   └── Views/              # Halaman Auth, Dashboard, Inventory, Reports, Settings, templates
+├── public/                 # Web root (index.php, .htaccess)
+├── writable/               # Log, session, cache
+├── tests/uat.php           # UAT lewat HTTP
+├── composer.json           # Dependency PHP (versi terkunci di composer.lock)
+├── setup.sh                # Instalasi AlmaLinux 10
+├── init_db.sql             # Skema awal PostgreSQL
+├── fix_admin.sql           # Reset password admin ke admin123
+├── backup_asset.sql        # Arsip dump Django lama (tidak dipakai aplikasi)
+└── db.sqlite3              # SQLite lokal (tidak masuk git)
 ```
