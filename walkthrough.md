@@ -81,7 +81,7 @@ Dokumentasi lengkap panduan penggunaan (*How to Use*), arsitektur sistem, *tech 
 
 ## 💻 Instalasi di Server AlmaLinux 10.2+
 
-Skrip **[setup.sh](setup.sh)** memasang PHP 8.5 (repo Remi), Apache, dan PostgreSQL 16 langsung di server, tanpa Docker. Aman dijalankan ulang.
+Skrip **[setup.sh](setup.sh)** memasang PHP 8.5 (repo Remi), nginx stable (repo nginx.org), dan PostgreSQL 16 langsung di server, tanpa Docker. Aman dijalankan ulang.
 
 ### **Pindah dari server Docker lama**
 
@@ -118,7 +118,7 @@ Sesuaikan nama container, user, dan database bila berbeda. Jangan memakai `backu
 - `composer install` sesuai `composer.lock`.
 - Membuat `.env` production dengan password database acak (bila `.env` belum ada).
 - Menyiapkan user dan database PostgreSQL, hanya diisi bila masih kosong.
-- Mengatur SELinux untuk `writable/` dan koneksi database, virtual host Apache, dan firewall port 80.
+- Mengatur SELinux untuk `writable/` dan koneksi database, server block nginx, dan firewall port 80.
 
 ### **Update versi berikutnya**
 ```bash
@@ -127,7 +127,9 @@ sudo COMPOSER_ALLOW_SUPERUSER=1 composer install --no-dev --optimize-autoloader
 sudo systemctl reload php-fpm
 ```
 
-Log aplikasi: `writable/logs/`. Log web server: `/var/log/httpd/error_log`.
+Patch keamanan OS, nginx, dan PHP: `sudo dnf upgrade --refresh` secara rutin.
+
+Log aplikasi: `writable/logs/`. Log web server: `/var/log/nginx/error.log`.
 
 ### **Menjalankan di lokal**
 ```bash

@@ -1,7 +1,7 @@
 #!/bin/bash
 # =================================================================
 # Instalasi IT Asset Management System di AlmaLinux 10.2+ (tanpa Docker)
-# PHP 8.5 (Remi) + Apache + PostgreSQL 16. Aman dijalankan ulang.
+# PHP 8.5 (Remi) + nginx stable (nginx.org) + PostgreSQL 16. Aman dijalankan ulang.
 #
 #   sudo ./setup.sh              database baru dari init_db.sql
 #   sudo ./setup.sh dump.sql     database dari hasil pg_dump server lama
@@ -21,8 +21,11 @@ SQL_FILE="$(realpath "${1:-$APP_DIR/init_db.sql}")"
 . /etc/os-release
 [ "$(id -u)" -eq 0 ] || die "Jalankan sebagai root: sudo ./setup.sh"
 [ "${PLATFORM_ID:-}" = "platform:el10" ] || die "Skrip ini khusus AlmaLinux 10 (terdeteksi: ${PRETTY_NAME:-?})."
-[[ "$APP_DIR" == /var/www/* ]] || die "Taruh project di bawah /var/www, SELinux memblokir Apache membaca folder lain."
+[[ "$APP_DIR" == /var/www/* ]] || die "Taruh project di bawah /var/www, SELinux memblokir web server membaca folder lain."
 [ -r "$SQL_FILE" ] || die "File SQL tidak bisa dibaca: $SQL_FILE"
+if rpm -q nginx-core > /dev/null 2>&1; then
+    die "nginx bawaan AlmaLinux sudah terpasang dan bentrok dengan paket nginx.org. Amankan config-nya, jalankan: dnf remove nginx-core, lalu ulangi."
+fi
 cd "$APP_DIR"
 
 echo "📦 Memasang paket..."
@@ -30,9 +33,19 @@ dnf -y install epel-release
 dnf -y install https://rpms.remirepo.net/enterprise/remi-release-10.rpm
 dnf -y module reset php
 dnf -y module enable php:remi-8.5
-dnf -y install httpd php-fpm php-cli php-pgsql php-intl php-mbstring php-xml php-gd php-pecl-zip composer \
+cat > /etc/yum.repos.d/nginx.repo <<'EOF'
+[nginx-stable]
+name=nginx stable repo
+baseurl=https://nginx.org/packages/rhel/10/$basearch/
+gpgcheck=1
+enabled=1
+gpgkey=https://nginx.org/keys/nginx_signing.key
+module_hotfixes=true
+EOF
+dnf -y install nginx php-fpm php-cli php-pgsql php-intl php-mbstring php-xml php-gd php-pecl-zip composer \
     postgresql-server policycoreutils-python-utils openssl
 php -r 'exit(PHP_VERSION_ID >= 80500 ? 0 : 1);' || die "PHP aktif masih $(php -r 'echo PHP_VERSION;'). Jalankan: dnf distro-sync 'php*'"
+[[ "$(rpm -q nginx)" == *.ngx.* ]] || die "nginx yang terpasang bukan dari nginx.org: $(rpm -q nginx)"
 
 echo "📚 Memasang dependency PHP..."
 COMPOSER_ALLOW_SUPERUSER=1 composer install --no-dev --optimize-autoloader --no-interaction
@@ -95,7 +108,9 @@ fi
 
 echo "🔐 Hak akses dan SELinux..."
 chown -R apache:apache writable
-runuser -u apache -- test -r public/index.php || die "User apache tidak bisa membaca $APP_DIR, periksa permission folder."
+for user in apache nginx; do # php-fpm jalan sebagai apache
+    runuser -u "$user" -- test -r public/index.php || die "User $user tidak bisa membaca $APP_DIR, periksa permission folder."
+done
 if selinuxenabled; then
     semanage fcontext -a -t httpd_sys_rw_content_t "$APP_DIR/writable(/.*)?" 2> /dev/null \
         || semanage fcontext -m -t httpd_sys_rw_content_t "$APP_DIR/writable(/.*)?"
@@ -103,25 +118,45 @@ if selinuxenabled; then
     setsebool -P httpd_can_network_connect_db on
 fi
 
-echo "🌐 Apache..."
-cat > /etc/httpd/conf.d/asset-manajemen.conf <<EOF
-<VirtualHost *:80>
-    DocumentRoot "$APP_DIR/public"
-    <Directory "$APP_DIR/public">
-        AllowOverride All
-        Require all granted
-    </Directory>
-</VirtualHost>
+echo "🌐 nginx..."
+# Sisa instalasi versi Apache, port 80 harus kosong.
+if [ -f /etc/httpd/conf.d/asset-manajemen.conf ]; then
+    systemctl disable --now httpd
+    rm /etc/httpd/conf.d/asset-manajemen.conf
+fi
+if [ -f /etc/nginx/conf.d/default.conf ]; then
+    mv /etc/nginx/conf.d/default.conf /etc/nginx/conf.d/default.conf.disabled
+fi
+cat > /etc/nginx/conf.d/asset-manajemen.conf <<EOF
+server {
+    listen 80 default_server;
+    server_name _;
+    root "$APP_DIR/public";
+    server_tokens off;
+    client_max_body_size 8m; # sama dengan post_max_size PHP, bawaan nginx 1m menolak import Excel
+
+    location / {
+        try_files \$uri /index.php\$is_args\$args;
+    }
+    location = /index.php {
+        include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME \$document_root/index.php;
+        fastcgi_pass unix:/run/php-fpm/www.sock;
+    }
+    location ~ (/\.|\.php\$) {
+        return 404;
+    }
+}
 EOF
-httpd -t
-systemctl enable php-fpm httpd
-systemctl restart php-fpm httpd
+nginx -t
+systemctl enable php-fpm nginx
+systemctl restart php-fpm nginx
 if systemctl is-active --quiet firewalld; then
     firewall-cmd --quiet --permanent --add-service=http
     firewall-cmd --quiet --reload
 fi
 
-curl -fsS -o /dev/null http://127.0.0.1/login || die "Aplikasi belum merespons. Cek $APP_DIR/writable/logs dan /var/log/httpd/error_log"
+curl -fsS -o /dev/null http://127.0.0.1/login || die "Aplikasi belum merespons. Cek $APP_DIR/writable/logs dan /var/log/nginx/error.log"
 
 echo ""
 echo "🎉 Instalasi selesai: http://$(hostname -I | awk '{print $1}')"
