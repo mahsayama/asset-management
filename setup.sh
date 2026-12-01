@@ -148,6 +148,13 @@ server {
     }
 }
 EOF
+# "nginx -t" meninggalkan PID file berlabel SELinux salah dan nginx gagal start (RHBZ#1268621), unit nginx.org tidak menghapusnya.
+mkdir -p /etc/systemd/system/nginx.service.d
+cat > /etc/systemd/system/nginx.service.d/pidfile.conf <<'EOF'
+[Service]
+ExecStartPre=/usr/bin/rm -f /run/nginx.pid
+EOF
+systemctl daemon-reload
 nginx -t
 systemctl enable php-fpm nginx
 systemctl restart php-fpm nginx
