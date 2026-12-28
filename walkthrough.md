@@ -32,7 +32,7 @@ Dokumentasi lengkap panduan penggunaan (*How to Use*), arsitektur sistem, *tech 
 ### **1. Halaman Login (Authentication)**
 - Akses URL: `http://127.0.0.1:8000/login` atau `http://<SERVER_IP>/login`
 - **Default Credential Admin:**
-  - **Username / Email:** `admin` atau `admin@mahsa.com`
+  - **Email:** `admin@mahsa.com`
   - **Password:** `admin123` (dari `init_db.sql`, segera ganti lewat menu Settings)
 - **Fitur:**
   - Desain 2-kolom split-screen modern dengan background gradient.
@@ -110,7 +110,7 @@ Sesuaikan nama container, user, dan database bila berbeda. Jangan memakai `backu
 
 3. **UAT di server** (membuat data uji lalu menghapusnya lagi):
    ```bash
-   php tests/uat.php http://127.0.0.1 admin 'PASSWORD_ADMIN'
+   php tests/uat.php http://127.0.0.1 admin@mahsa.com 'PASSWORD_ADMIN'
    ```
 
 ### **Yang dilakukan `setup.sh`**

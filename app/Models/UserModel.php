@@ -16,8 +16,8 @@ class UserModel extends Model
         return $this->orderBy('name', 'ASC')->findAll();
     }
 
-    public function getByUsernameOrEmail(string $login): ?object
+    public function getByEmail(string $email): ?object
     {
-        return $this->where('name', $login)->orWhere('email', $login)->first();
+        return $this->where('LOWER(email)', strtolower($email))->first();
     }
 }

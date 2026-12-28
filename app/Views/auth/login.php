@@ -159,12 +159,12 @@
                             <?php endif; ?>
 
                             <div class="mb-3">
-                                <label class="form-label text-muted small fw-semibold">Username / Email</label>
+                                <label class="form-label text-muted small fw-semibold">Email</label>
                                 <div class="input-group">
                                     <span class="input-group-text">
                                         <i class="bi bi-envelope"></i>
                                     </span>
-                                    <input type="text" name="username" class="form-control" value="<?php echo htmlspecialchars($username); ?>" placeholder="Username atau Email" required autofocus>
+                                    <input type="email" name="email" class="form-control" value="<?php echo htmlspecialchars($email); ?>" placeholder="nama@perusahaan.com" autocomplete="username" required autofocus>
                                 </div>
                             </div>
 

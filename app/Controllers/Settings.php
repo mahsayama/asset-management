@@ -74,14 +74,18 @@ class Settings extends BaseController
             return $this->jsonError('Konfirmasi password tidak cocok!');
         }
 
+        if (! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return $this->jsonError('Format email tidak valid!');
+        }
+
         if (strlen($password) < 6) {
             return $this->jsonError('Password minimal 6 karakter!');
         }
 
         $users = model(UserModel::class);
 
-        if ($users->getByUsernameOrEmail($email) || $users->getByUsernameOrEmail($name)) {
-            return $this->jsonError('Username atau Email sudah terdaftar!');
+        if ($users->getByEmail($email)) {
+            return $this->jsonError('Email sudah terdaftar!');
         }
 
         $users->insert([

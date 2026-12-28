@@ -143,8 +143,8 @@
       <form id="addUserForm" hx-boost="false" action="<?php echo base_url('settings/user'); ?>" method="POST" novalidate>
         <div class="modal-body py-4">
           <div class="mb-3">
-            <label class="form-label fw-medium small">Username / Nama</label>
-            <input class="form-control" type="text" name="name" id="new_user_name" placeholder="misal: admin2" required autocomplete="off">
+            <label class="form-label fw-medium small">Nama</label>
+            <input class="form-control" type="text" name="name" id="new_user_name" placeholder="misal: Budi Santoso" required autocomplete="off">
           </div>
           <div class="mb-3">
             <label class="form-label fw-medium small">Email</label>
@@ -279,7 +279,7 @@
             const errorMsgEl = document.getElementById('add_user_password_msg');
 
             if (!name || !email) {
-                errorMsgEl.innerText = 'Username dan Email wajib diisi!';
+                errorMsgEl.innerText = 'Nama dan Email wajib diisi!';
                 errorMsgEl.style.display = 'block';
                 return false;
             }

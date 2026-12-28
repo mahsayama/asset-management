@@ -3,7 +3,7 @@
 // UAT lewat HTTP terhadap aplikasi yang sedang berjalan: web server, rewrite, session, database, import, export.
 // Membuat data uji lalu menghapusnya lagi (riwayat aset uji tetap ada di asset_histories).
 //
-//   php tests/uat.php http://127.0.0.1 admin 'password'
+//   php tests/uat.php http://127.0.0.1 admin@mahsa.com 'password'
 
 require __DIR__ . '/../vendor/autoload.php';
 
@@ -12,10 +12,10 @@ use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 if ($argc !== 4) {
-    exit("Pakai: php tests/uat.php <base-url> <username> <password>\n");
+    exit("Pakai: php tests/uat.php <base-url> <email> <password>\n");
 }
 
-[, $base, $username, $password] = $argv;
+[, $base, $email, $password] = $argv;
 $base   = rtrim($base, '/');
 $id     = 'UAT' . bin2hex(random_bytes(4));
 $failed = 0;
@@ -63,8 +63,8 @@ check('halaman terkunci sebelum login', in_array($code, [302, 303, 307], true) &
 foreach (['/.env', '/composer.json', '/app/Config/Database.php', '/init_db.sql'] as $path) {
     check("$path tidak bisa diakses", in_array(call('GET', $path)[0], [400, 403, 404], true));
 }
-check('login salah ditolak', str_contains(call('POST', '/login', ['username' => $username, 'password' => $password . 'x'])[1], 'Username atau Password salah!'));
-check('login benar', str_ends_with(call('POST', '/login', ['username' => $username, 'password' => $password])[2], '/dashboard'));
+check('login salah ditolak', str_contains(call('POST', '/login', ['email' => $email, 'password' => $password . 'x'])[1], 'Email atau Password salah!'));
+check('login benar, email tanpa beda huruf besar', str_ends_with(call('POST', '/login', ['email' => strtoupper($email), 'password' => $password])[2], '/dashboard'));
 foreach (['/dashboard', '/inventory', '/tambah', '/reports', '/settings'] as $path) {
     check("GET $path", call('GET', $path)[0] === 200);
 }
@@ -122,7 +122,8 @@ check('konfirmasi password beda ditolak', call('POST', '/settings/user', ['passw
 $json = json_decode(call('POST', '/settings/user', $user, true)[1]);
 preg_match('~settings/user/(\d+)"[^>]*data-name="' . $id . '"~', $json->html ?? '', $match);
 check('tambah user', isset($match[1]));
-check('user ganda ditolak', call('POST', '/settings/user', $user, true)[0] === 422);
+check('user ganda ditolak', call('POST', '/settings/user', ['email' => strtoupper($user['email'])] + $user, true)[0] === 422);
+check('email tidak valid ditolak', call('POST', '/settings/user', ['name' => "$id x", 'email' => $id] + $user, true)[0] === 422);
 
 // --- Bersih-bersih, sekaligus uji hapus ---
 check('hapus user', isset($match[1]) && call('POST', "/settings/user/{$match[1]}", [], true)[0] === 200);

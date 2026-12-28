@@ -13,13 +13,13 @@ class Auth extends BaseController
         }
 
         $error    = '';
-        $username = trim($this->str($this->request->getPost('username')));
+        $email = trim($this->str($this->request->getPost('email')));
 
         if ($this->request->is('post')) {
             $password = $this->str($this->request->getPost('password'));
 
-            if (! empty($username) && ! empty($password)) {
-                $user = model(UserModel::class)->getByUsernameOrEmail($username);
+            if (! empty($email) && ! empty($password)) {
+                $user = model(UserModel::class)->getByEmail($email);
 
                 if ($user && password_verify($password, $user->password)) {
                     session()->regenerate(true);
@@ -33,13 +33,13 @@ class Auth extends BaseController
                     return redirect()->to('dashboard');
                 }
 
-                $error = 'Username atau Password salah!';
+                $error = 'Email atau Password salah!';
             } else {
-                $error = 'Username dan Password wajib diisi!';
+                $error = 'Email dan Password wajib diisi!';
             }
         }
 
-        return view('auth/login', ['error' => $error, 'username' => $username]);
+        return view('auth/login', ['error' => $error, 'email' => $email]);
     }
 
     public function logout()
