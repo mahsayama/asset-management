@@ -55,7 +55,6 @@ if [ ! -f .env ]; then
     cat > .env <<EOF
 CI_ENVIRONMENT=production
 
-DB_CONNECTION=pgsql
 DB_HOST=127.0.0.1
 DB_PORT=5432
 DB_DATABASE=asset_db
@@ -73,7 +72,6 @@ DB_NAME="$(env_get DB_DATABASE)"
 DB_USER="$(env_get DB_USERNAME)"
 DB_PASS="$(env_get DB_PASSWORD)"
 [ "$(env_get CI_ENVIRONMENT)" = production ] || die ".env yang ada belum CI_ENVIRONMENT=production. Betulkan atau hapus, lalu ulangi."
-[ "$(env_get DB_CONNECTION)" = pgsql ] || die ".env yang ada belum DB_CONNECTION=pgsql. Betulkan atau hapus, lalu ulangi."
 [ "$DB_HOST" = 127.0.0.1 ] || die "Skrip ini hanya menyiapkan PostgreSQL lokal, DB_HOST harus 127.0.0.1."
 [ -n "$DB_PASS" ] || die "DB_PASSWORD di .env masih kosong."
 

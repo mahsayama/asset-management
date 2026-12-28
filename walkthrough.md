@@ -7,9 +7,9 @@ Dokumentasi lengkap panduan penggunaan (*How to Use*), arsitektur sistem, *tech 
 ## 🛠️ Tech Stack & Architecture
 
 ### **Backend Framework & Core:**
-- **PHP**: ^8.5 (ekstensi: `intl`, `mbstring`, `pgsql`, `gd`, `zip`, `xml`, dan `sqlite3` bila memakai SQLite)
+- **PHP**: ^8.5 (ekstensi: `intl`, `mbstring`, `pgsql`, `gd`, `zip`, `xml`)
 - **Framework**: CodeIgniter 4.7 (`app/` MVC pattern, web root di `public/`)
-- **Database Support**: PostgreSQL (Production) / SQLite3 `db.sqlite3` (Local)
+- **Database Support**: PostgreSQL 16 saja
 - **Zona waktu**: Asia/Jakarta (`app/Config/App.php`)
 
 ### **Frontend & UI/UX:**
@@ -161,6 +161,5 @@ asset-manajemen/
 ├── setup.sh                # Instalasi AlmaLinux 10
 ├── init_db.sql             # Skema awal PostgreSQL
 ├── fix_admin.sql           # Reset password admin ke admin123
-├── backup_asset.sql        # Arsip dump Django lama (tidak dipakai aplikasi)
-└── db.sqlite3              # SQLite lokal (tidak masuk git)
+└── backup_asset.sql        # Arsip dump Django lama (tidak dipakai aplikasi)
 ```

@@ -122,6 +122,11 @@ check('konfirmasi password beda ditolak', call('POST', '/settings/user', ['passw
 $json = json_decode(call('POST', '/settings/user', $user, true)[1]);
 preg_match('~settings/user/(\d+)"[^>]*data-name="' . $id . '"~', $json->html ?? '', $match);
 check('tambah user', isset($match[1]));
+$admin = $curl;
+$curl  = curl_init();
+curl_setopt_array($curl, [CURLOPT_RETURNTRANSFER => true, CURLOPT_COOKIEFILE => '', CURLOPT_TIMEOUT => 30]);
+check('user baru bisa login', str_ends_with(call('POST', '/login', $user)[2], '/dashboard'));
+$curl = $admin;
 check('user ganda ditolak', call('POST', '/settings/user', ['email' => strtoupper($user['email'])] + $user, true)[0] === 422);
 check('email tidak valid ditolak', call('POST', '/settings/user', ['name' => "$id x", 'email' => $id] + $user, true)[0] === 422);
 

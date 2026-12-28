@@ -9,7 +9,7 @@ __pycache__/
 # 🚨 INI YANG PALING PENTING: Abaikan file rahasia 🚨
 .env
 
-# Abaikan database lokal SQLite (walaupun lo udah pake Postgres)
+# Arsip database SQLite lama, tidak dipakai aplikasi
 db.sqlite3
 
 # Abaikan folder static kumpilan (biar enteng pas di-push)
