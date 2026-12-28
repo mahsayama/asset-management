@@ -11,6 +11,8 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.bootstrap5.min.css">
     
     <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    <!-- In head, not body: hx-boost reruns body scripts, and each extra Bootstrap copy opens its own modal backdrop -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script> 
 
     <script>
