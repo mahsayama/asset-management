@@ -67,6 +67,7 @@ Dokumentasi lengkap panduan penggunaan (*How to Use*), arsitektur sistem, *tech 
   - **Hapus Masal (Bulk Delete):** Centang *Select All* di header tabel pojok kiri atau centang beberapa baris aset ➔ Klik tombol merah **`Hapus X Aset`** ➔ Konfirmasi hapus sekaligus.
 - **Import Data Excel (`.xlsx`):**
   - Klik tombol **`Import`** di bagian atas tabel ➔ Unggah file Excel.
+  - Status yang dikenali: Tersedia, Sedang Dipakai, Rusak, Maintenance, Hilang, Tidak Layak Pakai. Status lain tersimpan sebagai Tersedia.
 
 ### **4. Menu Reports (`/reports`)**
 - **Visualisasi Grafik (Chart.js):** Doughnut Chart Kategori & Bar Chart Lokasi.

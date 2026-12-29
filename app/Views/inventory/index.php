@@ -117,6 +117,7 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <form action="<?php echo base_url('inventory/import'); ?>" method="POST" enctype="multipart/form-data" hx-boost="false">
+                <?php echo csrf_field(); ?>
                 <div class="modal-body py-3">
                     <p class="text-muted small mb-3">
                         Upload file spreadsheet (.xlsx / .csv) sesuai template untuk menambahkan aset secara masal.
@@ -216,6 +217,7 @@
             }).then((result) => {
                 if (result.isConfirmed) {
                     const formData = new FormData();
+                    formData.append('<?php echo csrf_token(); ?>', document.querySelector('[name="<?php echo csrf_token(); ?>"]').value);
                     selectedIds.forEach(id => formData.append('ids[]', id));
 
                     fetch('<?php echo base_url("inventory/bulk_delete"); ?>', {

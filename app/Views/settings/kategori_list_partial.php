@@ -7,6 +7,7 @@
                 </button>
                 
                 <form action="<?php echo base_url('settings/delete/kategori/' . $cat->id); ?>" method="POST" class="delete-form" data-name="<?php echo htmlspecialchars($cat->nama); ?>" style="margin:0;">
+                    <?php echo csrf_field(); ?>
                     <button type="submit" class="btn btn-outline-danger btn-sm rounded-end-pill ps-2 pe-3 border-start-0" title="Hapus">
                         <i class="bi bi-x-lg"></i>
                     </button>

@@ -222,6 +222,9 @@ class Inventory extends BaseController
                 if (str_contains($statusRaw, 'RUSAK')) {
                     $status = 'RUSAK';
                 }
+                if (str_contains($statusRaw, 'MAINTENANCE')) {
+                    $status = 'MAINTENANCE';
+                }
                 if (str_contains($statusRaw, 'HILANG')) {
                     $status = 'HILANG';
                 }
@@ -261,7 +264,7 @@ class Inventory extends BaseController
         $spreadsheet = new Spreadsheet();
         $spreadsheet->getActiveSheet()->fromArray([
             'Nama Aset', 'Serial Number', 'Barcode', 'Kategori', 'Lokasi', 'User Saat Ini', 'Departemen Saat Ini',
-            'Status (Tersedia/Dipakai/Rusak/Maintenance)', 'Harga',
+            'Status (' . implode('/', AssetModel::STATUS_CHOICES) . ')', 'Harga',
         ]);
 
         ob_start();

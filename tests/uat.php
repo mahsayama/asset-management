@@ -19,13 +19,16 @@ if ($argc !== 4) {
 $base   = rtrim($base, '/');
 $id     = 'UAT' . bin2hex(random_bytes(4));
 $failed = 0;
+$token  = '';
 
 $curl = curl_init();
 curl_setopt_array($curl, [CURLOPT_RETURNTRANSFER => true, CURLOPT_COOKIEFILE => '', CURLOPT_TIMEOUT => 30]);
 
 function call(string $method, string $path, array $post = [], bool $ajax = false): array
 {
-    global $curl, $base;
+    global $curl, $base, $token;
+
+    $post += ['csrf_test_name' => $token];
 
     curl_setopt_array($curl, [
         CURLOPT_URL           => $base . $path,
@@ -38,6 +41,9 @@ function call(string $method, string $path, array $post = [], bool $ajax = false
     }
 
     $body = (string) curl_exec($curl);
+    if (preg_match('/name="csrf_test_name" value="(\w+)"/', $body, $match)) {
+        $token = $match[1];
+    }
 
     return [curl_getinfo($curl, CURLINFO_RESPONSE_CODE), $body, (string) curl_getinfo($curl, CURLINFO_REDIRECT_URL)];
 }
@@ -63,6 +69,10 @@ check('halaman terkunci sebelum login', in_array($code, [302, 303, 307], true) &
 foreach (['/.env', '/composer.json', '/app/Config/Database.php', '/init_db.sql'] as $path) {
     check("$path tidak bisa diakses", in_array(call('GET', $path)[0], [400, 403, 404], true));
 }
+call('GET', '/login');
+check('login tanpa token CSRF ditolak', ! str_ends_with(call('POST', '/login', ['csrf_test_name' => '', 'email' => $email, 'password' => $password])[2], '/dashboard')
+    && call('GET', '/dashboard')[0] !== 200);
+call('GET', '/login');
 check('login salah ditolak', str_contains(call('POST', '/login', ['email' => $email, 'password' => $password . 'x'])[1], 'Email atau Password salah!'));
 check('login benar, email tanpa beda huruf besar', str_ends_with(call('POST', '/login', ['email' => strtoupper($email), 'password' => $password])[2], '/dashboard'));
 foreach (['/dashboard', '/inventory', '/tambah', '/reports', '/settings'] as $path) {
@@ -106,12 +116,14 @@ $sheet->getActiveSheet()->fromArray([
     ['Nama Aset', 'Serial Number'],
     ["$id impor A", "$id-A", '', "$id kategori", "$id lokasi", 'Andi', 'GA', 'Rusak', 2500000],
     ["$id impor B", "$id-B", '', '', '', '', '', 'Tidak Layak Pakai', ''],
+    ["$id impor C", "$id-C", '', '', '', '', '', 'Maintenance', ''],
 ]);
 (new Xlsx($sheet))->save($file);
 call('POST', '/inventory/import', ['excel_file' => new CURLFile($file, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'uat.xlsx')]);
 unlink($file);
-check('import Excel', str_contains(call('GET', '/inventory')[1], 'Berhasil mengimpor 2 data aset'));
+check('import Excel', str_contains(call('GET', '/inventory')[1], 'Berhasil mengimpor 3 data aset'));
 check('status hasil import', assetIds("$id impor") !== [] && str_contains(call('GET', "/inventory?q=$id&status=TIDAK_LAYAK")[1], "$id-B"));
+check('status Maintenance', str_contains(call('GET', "/inventory?q=$id&status=MAINTENANCE")[1], "$id-C"));
 $csv = call('GET', '/reports/export/csv')[1];
 check('export CSV', str_starts_with($csv, '"Nama Aset"') && str_contains($csv, "$id-A"));
 check('reports menghitung kategori', str_contains(call('GET', '/reports')[1], "$id kategori"));
@@ -122,23 +134,25 @@ check('konfirmasi password beda ditolak', call('POST', '/settings/user', ['passw
 $json = json_decode(call('POST', '/settings/user', $user, true)[1]);
 preg_match('~settings/user/(\d+)"[^>]*data-name="' . $id . '"~', $json->html ?? '', $match);
 check('tambah user', isset($match[1]));
-$admin = $curl;
+$admin = [$curl, $token];
 $curl  = curl_init();
 curl_setopt_array($curl, [CURLOPT_RETURNTRANSFER => true, CURLOPT_COOKIEFILE => '', CURLOPT_TIMEOUT => 30]);
+call('GET', '/login');
 check('user baru bisa login', str_ends_with(call('POST', '/login', $user)[2], '/dashboard'));
-$curl = $admin;
+[$curl, $token] = $admin;
 check('user ganda ditolak', call('POST', '/settings/user', ['email' => strtoupper($user['email'])] + $user, true)[0] === 422);
 check('email tidak valid ditolak', call('POST', '/settings/user', ['name' => "$id x", 'email' => $id] + $user, true)[0] === 422);
 
 // --- Bersih-bersih, sekaligus uji hapus ---
 check('hapus user', isset($match[1]) && call('POST', "/settings/user/{$match[1]}", [], true)[0] === 200);
 check('hapus lewat GET ditolak', call('GET', "/hapus/$assetId")[0] === 404);
+check('hapus tanpa token CSRF ditolak', call('POST', "/hapus/$assetId", ['csrf_test_name' => ''], true)[0] === 403 && call('GET', "/asset/$assetId/detail")[0] === 200);
 check('hapus satu aset', call('POST', "/hapus/$assetId", [], true)[0] === 200);
 $bulk = [];
 foreach (assetIds($id) as $i => $leftover) {
     $bulk["ids[$i]"] = $leftover;
 }
-check('hapus massal', str_contains(call('POST', '/inventory/bulk_delete', $bulk, true)[1], 'Berhasil menghapus 2 data aset'));
+check('hapus massal', str_contains(call('POST', '/inventory/bulk_delete', $bulk, true)[1], 'Berhasil menghapus 3 data aset'));
 check('aset uji bersih', assetIds($id) === []);
 foreach ($master as $type => $masterId) {
     check("hapus $type", call('POST', "/settings/delete/$type/$masterId", [], true)[0] === 200);

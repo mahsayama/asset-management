@@ -97,6 +97,7 @@
                         <p class="small text-muted mb-3">Tambahkan lokasi baru untuk penempatan aset.</p>
                         
                         <form id="addLokasiForm" action="<?php echo base_url('settings/master'); ?>" method="POST" class="mb-4" hx-boost="false">
+                            <?php echo csrf_field(); ?>
                             <input type="hidden" name="type" value="lokasi">
                             <div class="input-group">
                                 <input type="text" name="nama" class="form-control" placeholder="Nama Gedung (contoh: Gudang B)" required autocomplete="off">
@@ -114,6 +115,7 @@
                         <p class="small text-muted mb-3">Tambahkan kategori untuk pengelompokan aset.</p>
                         
                         <form id="addKategoriForm" action="<?php echo base_url('settings/master'); ?>" method="POST" class="mb-4" hx-boost="false">
+                            <?php echo csrf_field(); ?>
                             <input type="hidden" name="type" value="kategori">
                             <div class="input-group">
                                 <input type="text" name="nama" class="form-control" placeholder="Nama Kategori (contoh: Drone)" required autocomplete="off">
@@ -141,6 +143,7 @@
       </div>
       
       <form id="addUserForm" hx-boost="false" action="<?php echo base_url('settings/user'); ?>" method="POST" novalidate>
+        <?php echo csrf_field(); ?>
         <div class="modal-body py-4">
           <div class="mb-3">
             <label class="form-label fw-medium small">Nama</label>
@@ -191,6 +194,7 @@
       </div>
       
       <form id="changePasswordForm" hx-boost="false" action="<?php echo base_url('settings/user/password'); ?>" method="POST" novalidate>
+        <?php echo csrf_field(); ?>
         <div class="modal-body py-4">
           <div class="mb-3">
             <label class="form-label fw-medium small">Password Lama</label>

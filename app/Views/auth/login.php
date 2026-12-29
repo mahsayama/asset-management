@@ -143,6 +143,7 @@
                         </div>
 
                         <form action="<?php echo base_url('login'); ?>" method="POST">
+                            <?php echo csrf_field(); ?>
                             <?php 
                                 $err_msg = !empty($error) ? $error : session()->getFlashdata('error');
                             ?>

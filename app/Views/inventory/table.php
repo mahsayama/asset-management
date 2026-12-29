@@ -97,6 +97,7 @@
                             if ($asset->status == 'TERSEDIA') $badge_class = 'bg-success bg-opacity-10 text-success border-success-subtle';
                             elseif ($asset->status == 'DIPAKAI') $badge_class = 'bg-success bg-opacity-10 text-success border-success-subtle';
                             elseif ($asset->status == 'RUSAK') $badge_class = 'bg-danger bg-opacity-10 text-danger border-danger-subtle';
+                            elseif ($asset->status == 'MAINTENANCE') $badge_class = 'bg-primary-subtle text-primary-emphasis border-primary-subtle';
                             elseif ($asset->status == 'HILANG') $badge_class = 'bg-dark bg-opacity-10 text-dark border-secondary-subtle';
                             elseif ($asset->status == 'TIDAK_LAYAK') $badge_class = 'bg-warning bg-opacity-10 text-warning border-warning-subtle';
                             
@@ -121,6 +122,7 @@
                             </a>
                             
                             <form action="<?php echo base_url('hapus/' . $asset->id); ?>" method="POST" class="delete-asset-form" data-name="<?php echo htmlspecialchars($asset->name); ?>" style="margin: 0; display: inline;">
+                                <?php echo csrf_field(); ?>
                                 <button type="submit" class="btn btn-link text-danger p-0 border-0" style="text-decoration: none;" title="Hapus" data-bs-toggle="tooltip">
                                     <i class="bi bi-trash fs-5"></i>
                                 </button>

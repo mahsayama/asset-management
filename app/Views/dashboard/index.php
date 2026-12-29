@@ -123,6 +123,8 @@
                                                 <span class="badge bg-warning-subtle text-warning border rounded-pill px-3 py-1">Tersedia</span>
                                             <?php elseif ($asset->status == 'RUSAK'): ?>
                                                 <span class="badge bg-danger-subtle text-danger border rounded-pill px-3 py-1">Rusak</span>
+                                            <?php elseif ($asset->status == 'MAINTENANCE'): ?>
+                                                <span class="badge bg-primary-subtle text-primary-emphasis border rounded-pill px-3 py-1">Maintenance</span>
                                             <?php elseif ($asset->status == 'TIDAK_LAYAK'): ?>
                                                 <span class="badge bg-dark bg-opacity-10 text-dark border rounded-pill px-3 py-1">Tidak Layak Pakai</span>
                                             <?php else: ?>

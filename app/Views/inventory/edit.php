@@ -13,6 +13,7 @@
 
             <div class="card-body p-4 pt-0">
                 <form action="<?php echo base_url('edit/' . $asset->id); ?>" method="POST" hx-boost="false">
+                    <?php echo csrf_field(); ?>
                     <div class="row g-3">
                         <div class="col-12">
                             <div class="d-flex align-items-center gap-2 border-bottom pb-2 mb-2">

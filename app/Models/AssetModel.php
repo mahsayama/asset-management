@@ -10,6 +10,7 @@ class AssetModel extends Model
         'TERSEDIA'    => 'Tersedia',
         'DIPAKAI'     => 'Sedang Dipakai',
         'RUSAK'       => 'Rusak',
+        'MAINTENANCE' => 'Maintenance',
         'HILANG'      => 'Hilang',
         'TIDAK_LAYAK' => 'Tidak Layak Pakai',
     ];

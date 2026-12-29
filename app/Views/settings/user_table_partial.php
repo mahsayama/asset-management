@@ -22,6 +22,7 @@
             <td class="text-center pe-4">
                 <?php if ((int)$u->id !== (int)session('user_id')): ?>
                     <form action="<?php echo base_url('settings/user/' . $u->id); ?>" method="POST" class="delete-user-form" data-name="<?php echo htmlspecialchars($u->name); ?>" style="margin: 0;">
+                        <?php echo csrf_field(); ?>
                         <button type="submit" class="btn btn-outline-danger btn-sm border-0 rounded-circle" title="Hapus User">
                             <i class="bi bi-trash"></i>
                         </button>
