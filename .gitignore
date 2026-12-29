@@ -1,20 +1,5 @@
-# Abaikan folder virtual environment
-env/
-venv/
-
-# Abaikan file sampah Python
-__pycache__/
-*.pyc
-
 # 🚨 INI YANG PALING PENTING: Abaikan file rahasia 🚨
 .env
-
-# Arsip database SQLite lama, tidak dipakai aplikasi
-db.sqlite3
-
-# Abaikan folder static kumpilan (biar enteng pas di-push)
-staticfiles/
-static/
 
 # Abaikan settingan VS Code
 .vscode/

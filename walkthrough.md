@@ -83,16 +83,6 @@ Dokumentasi lengkap panduan penggunaan (*How to Use*), arsitektur sistem, *tech 
 
 Skrip **[setup.sh](setup.sh)** memasang PHP 8.5 (repo Remi), nginx stable (repo nginx.org), dan PostgreSQL 16 langsung di server, tanpa Docker. Aman dijalankan ulang.
 
-### **Pindah dari server Docker lama**
-
-Ambil dump database **sebelum** container lama dihapus, lalu salin `dump.sql` ke server baru:
-
-```bash
-sudo docker exec asset_management_db pg_dump -U postgres --no-owner --no-privileges asset_db > dump.sql
-```
-
-Sesuaikan nama container, user, dan database bila berbeda. Jangan memakai `backup_asset.sql`, isinya skema Django lama.
-
 ### **Langkah Instalasi:**
 
 1. **Clone project ke bawah `/var/www`** (wajib, karena SELinux):
@@ -105,7 +95,7 @@ Sesuaikan nama container, user, dan database bila berbeda. Jangan memakai `backu
 2. **Jalankan `setup.sh`:**
    ```bash
    sudo bash setup.sh                  # database baru
-   sudo bash setup.sh /path/dump.sql   # database dari server lama
+   sudo bash setup.sh /path/dump.sql   # database dari hasil pg_dump
    ```
 
 3. **UAT di server** (membuat data uji lalu menghapusnya lagi):
@@ -139,7 +129,7 @@ php spark serve --port 8000
 ```
 
 ### **CI/CD**
-Pipeline GitLab dimatikan lewat `workflow: when: never` di `.gitlab-ci.yml`. Isinya masih alur Docker lama dan perlu ditulis ulang sebelum dihidupkan.
+Belum ada. Deploy dilakukan manual dengan langkah update di atas.
 
 ---
 
@@ -152,14 +142,13 @@ asset-manajemen/
 │   ├── Controllers/        # Auth, Dashboard, Inventory, Reports, Settings
 │   ├── Filters/            # AuthFilter (wajib login)
 │   ├── Helpers/            # text_helper
-│   ├── Models/             # AssetModel, HistoryModel, KategoriModel, LokasiModel, UserModel
+│   ├── Models/             # AssetModel, HistoryModel, KategoriModel, LokasiModel, MasterModel, UserModel
 │   └── Views/              # Halaman Auth, Dashboard, Inventory, Reports, Settings, templates
-├── public/                 # Web root (index.php, .htaccess)
+├── public/                 # Web root (index.php)
 ├── writable/               # Log, session, cache
 ├── tests/uat.php           # UAT lewat HTTP
 ├── composer.json           # Dependency PHP (versi terkunci di composer.lock)
 ├── setup.sh                # Instalasi AlmaLinux 10
 ├── init_db.sql             # Skema awal PostgreSQL
-├── fix_admin.sql           # Reset password admin ke admin123
-└── backup_asset.sql        # Arsip dump Django lama (tidak dipakai aplikasi)
+└── fix_admin.sql           # Reset password admin ke admin123
 ```
