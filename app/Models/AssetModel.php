@@ -40,11 +40,11 @@ class AssetModel extends Model
             $query = strtr($query, ['!' => '!!', '%' => '!%', '_' => '!_']);
 
             $this->groupStart()
-                ->like('assets.name', $query)
-                ->orLike('assets.serial_number', $query)
-                ->orLike('assets.barcode_id', $query)
-                ->orLike('assets.current_user', $query)
-                ->orLike('assets.current_dept', $query)
+                ->like('assets.name', $query, insensitiveSearch: true)
+                ->orLike('assets.serial_number', $query, insensitiveSearch: true)
+                ->orLike('assets.barcode_id', $query, insensitiveSearch: true)
+                ->orLike('assets.current_user', $query, insensitiveSearch: true)
+                ->orLike('assets.current_dept', $query, insensitiveSearch: true)
                 ->groupEnd();
         }
 

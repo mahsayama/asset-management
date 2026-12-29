@@ -106,6 +106,7 @@ check('tambah aset', str_ends_with(call('POST', '/tambah', $asset)[2], '/invento
 check('flash message tampil', str_contains(call('GET', '/inventory')[1], 'Mantap! Aset berhasil ditambahkan.'));
 $ids = assetIds($id);
 check('pencarian menemukan aset', count($ids) === 1);
+check('pencarian tidak membedakan huruf besar kecil', assetIds(strtolower($id)) === $ids && assetIds(strtoupper($id)) === $ids);
 check('wildcard % dicari apa adanya', assetIds($id . '%') === []);
 $assetId = $ids[0] ?? '0';
 check('edit aset', str_ends_with(call('POST', "/edit/$assetId", ['current_user' => 'Siti', 'price' => '16000000'] + $asset)[2], '/inventory'));
