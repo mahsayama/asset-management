@@ -1,3 +1,5 @@
+<?php // Here, not in the form, so every table swap refreshes it ?>
+<input type="hidden" name="sort" form="filter-form" value="<?php echo esc($sort_current); ?>">
 <div class="table-responsive">
     <table class="table table-hover align-middle text-start mb-0">
         <thead class="bg-light">
@@ -6,7 +8,7 @@
                     <input type="checkbox" id="select-all-assets" class="form-check-input" style="cursor: pointer;" title="Pilih Semua Aset di Halaman Ini">
                 </th>
                 <th class="ps-3 pointer" style="cursor:pointer"
-                    hx-get="<?php echo base_url('inventory'); ?>?sort=<?php echo ($sort_current == 'name') ? '-name' : 'name'; ?>"
+                    hx-get="<?php echo base_url('inventory'); ?>" hx-vals='{"sort":"<?php echo ($sort_current == 'name') ? '-name' : 'name'; ?>"}'
                     hx-target="#asset-table-body" hx-push-url="true" hx-include="#filter-form">
                     Nama Aset 
                     <?php if ($sort_current == 'name'): ?><i class="bi bi-sort-alpha-down"></i>
@@ -22,7 +24,7 @@
                 <th class="d-none d-xl-table-cell">Prev. User & Dept</th> 
                 
                 <th class="pointer" style="cursor:pointer"
-                    hx-get="<?php echo base_url('inventory'); ?>?sort=<?php echo ($sort_current == 'status') ? '-status' : 'status'; ?>"
+                    hx-get="<?php echo base_url('inventory'); ?>" hx-vals='{"sort":"<?php echo ($sort_current == 'status') ? '-status' : 'status'; ?>"}'
                     hx-target="#asset-table-body" hx-push-url="true" hx-include="#filter-form">
                     Status
                 </th>
@@ -30,7 +32,7 @@
                 <th class="d-none d-lg-table-cell text-nowrap">Harga</th>
 
                 <th class="text-center pointer" style="min-width: 120px; cursor:pointer"
-                    hx-get="<?php echo base_url('inventory'); ?>?sort=<?php echo ($sort_current == '-created_at') ? 'created_at' : '-created_at'; ?>"
+                    hx-get="<?php echo base_url('inventory'); ?>" hx-vals='{"sort":"<?php echo ($sort_current == '-created_at') ? 'created_at' : '-created_at'; ?>"}'
                     hx-target="#asset-table-body" hx-push-url="true" hx-include="#filter-form">
                     Aksi
                 </th> 
@@ -167,6 +169,8 @@
         return new bootstrap.Tooltip(tooltipTriggerEl)
     })
 </script>
+<?php if (! empty($partial)): ?>
 <span id="total-asset-count" hx-swap-oob="true" class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill border border-primary-subtle">
     <i class="bi bi-box-seam me-1"></i> Total Data: <?php echo $total_rows; ?> Unit
 </span>
+<?php endif; ?>

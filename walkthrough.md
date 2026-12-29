@@ -14,12 +14,12 @@ Dokumentasi lengkap panduan penggunaan (*How to Use*), arsitektur sistem, *tech 
 
 ### **Frontend & UI/UX:**
 - **HTML5 & Vanilla CSS3**: Custom responsive design system dengan Inter typography & smooth micro-animations.
-- **Bootstrap 5.3**: Layout Grid, Utility classes, Modals, Toasts, & Form styling.
-- **Bootstrap Icons 1.11.3**: Modern UI icons.
-- **HTMX 1.9.10**: Zero-reload SPA-like interactivity (AJAX filtering, pagination, sorting, & dynamic partial swaps).
-- **TomSelect 2.3.1**: Searchable dropdowns untuk Kategori & Lokasi Aset.
-- **Chart.js**: Doughnut & Bar charts untuk statistik sebaran kategori & lokasi di halaman Reports & Dashboard.
-- **SweetAlert2 11**: Pop-up modal konfirmasi hapus single/bulk aset yang interaktif.
+- **Bootstrap 5.3.9**: Layout Grid, Utility classes, Modals, Toasts, & Form styling.
+- **Bootstrap Icons 1.13.2**: Modern UI icons.
+- **HTMX 2.0.11**: Zero-reload SPA-like interactivity (AJAX filtering, pagination, sorting, & dynamic partial swaps).
+- **TomSelect 2.7.0**: Searchable dropdowns untuk Kategori & Lokasi Aset.
+- **Chart.js 4.6.4**: Doughnut & Bar charts untuk statistik sebaran kategori & lokasi di halaman Reports & Dashboard.
+- **SweetAlert2 11.26.43**: Pop-up modal konfirmasi hapus single/bulk aset yang interaktif.
 
 ### **Libraries & Tools:**
 - **PhpOffice / PhpSpreadsheet 5.12**: Import spreadsheet data aset masal (`.xlsx` / `.csv`) & export template Excel.
@@ -120,6 +120,11 @@ sudo systemctl reload php-fpm
 
 Patch keamanan OS, nginx, dan PHP: `sudo dnf upgrade --refresh` secara rutin.
 
+Cek CVE library frontend (`{}` berarti tidak ada celah tercatat, kosong berarti gagal terhubung):
+```bash
+for d in public/vendor/*/; do p=$(basename "$d"); echo "$p: $(curl -s -m 20 -d "{\"version\":\"${p##*-}\",\"package\":{\"name\":\"${p%-*}\",\"ecosystem\":\"npm\"}}" https://api.osv.dev/v1/query)"; done
+```
+
 Log aplikasi: `writable/logs/`. Log web server: `/var/log/nginx/error.log`.
 
 ### **Menjalankan di lokal**
@@ -146,6 +151,8 @@ asset-manajemen/
 │   ├── Models/             # AssetModel, HistoryModel, KategoriModel, LokasiModel, MasterModel, UserModel
 │   └── Views/              # Halaman Auth, Dashboard, Inventory, Reports, Settings, templates
 ├── public/                 # Web root (index.php)
+│   ├── fonts/              # Font Inter
+│   └── vendor/             # Library frontend, versi ada di nama folder
 ├── writable/               # Log, session, cache
 ├── tests/uat.php           # UAT lewat HTTP
 ├── composer.json           # Dependency PHP (versi terkunci di composer.lock)

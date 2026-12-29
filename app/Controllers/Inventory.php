@@ -51,7 +51,7 @@ class Inventory extends BaseController
         ];
 
         if ($this->request->hasHeader('HX-Request') && $this->request->getHeaderLine('HX-Target') === 'asset-table-body') {
-            return view('inventory/table', $data);
+            return view('inventory/table', $data + ['partial' => true]);
         }
 
         return $this->render('inventory/index', $data);

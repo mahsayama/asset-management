@@ -60,17 +60,6 @@
         document.body.addEventListener('htmx:afterSettle', updateActiveSidebarLink);
         document.body.addEventListener('htmx:pushedIntoHistory', updateActiveSidebarLink);
 
-        // Global Event Delegation for Sidebar Toggle (Works on Dashboard, Inventory, Reports, Settings & all HTMX swaps)
-        document.addEventListener('click', function(e) {
-            const toggleBtn = e.target.closest('#sidebarToggle, .btn-toggle-sidebar');
-            if (toggleBtn) {
-                e.preventDefault();
-                const html = document.documentElement;
-                html.classList.toggle('collapsed');
-                localStorage.setItem('sidebar-collapsed', html.classList.contains('collapsed'));
-            }
-        });
-
         if (!window.hasToastListener) {
             document.body.addEventListener('showToast', function(evt) {
                 const data = evt.detail; 

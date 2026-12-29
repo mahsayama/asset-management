@@ -5,15 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo esc($title ?? 'Asset Management System'); ?></title>
     
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.bootstrap5.min.css">
+    <link href="<?php echo base_url('fonts/inter/inter.css'); ?>" rel="stylesheet">
+    <link href="<?php echo base_url('vendor/bootstrap-5.3.9/bootstrap.min.css'); ?>" rel="stylesheet">
+    <link rel="stylesheet" href="<?php echo base_url('vendor/bootstrap-icons-1.13.2/bootstrap-icons.min.css'); ?>">
+    <link rel="stylesheet" href="<?php echo base_url('vendor/tom-select-2.7.0/tom-select.bootstrap5.min.css'); ?>">
     
-    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    <script src="<?php echo base_url('vendor/htmx.org-2.0.11/htmx.min.js'); ?>"></script>
     <!-- In head, not body: hx-boost reruns body scripts, and each extra Bootstrap copy opens its own modal backdrop -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script> 
+    <script src="<?php echo base_url('vendor/bootstrap-5.3.9/bootstrap.bundle.min.js'); ?>"></script>
+    <script src="<?php echo base_url('vendor/chart.js-4.6.4/chart.umd.min.js'); ?>"></script> 
 
     <script>
         if (localStorage.getItem('sidebar-collapsed') === 'true') {
@@ -26,9 +26,23 @@
                 e.stopPropagation();
             }
             const html = document.documentElement;
+            if (matchMedia('(max-width: 767.98px)').matches) {
+                html.classList.toggle('sidebar-open');
+                return;
+            }
             html.classList.toggle('collapsed');
             localStorage.setItem('sidebar-collapsed', html.classList.contains('collapsed'));
         }
+
+        // Phone menu closes on a tap outside it or on one of its links, and on Escape.
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.sidebar') || e.target.closest('.sidebar a')) {
+                document.documentElement.classList.remove('sidebar-open');
+            }
+        });
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') document.documentElement.classList.remove('sidebar-open');
+        });
     </script>
 
     <style>
@@ -102,22 +116,33 @@
             to { opacity: 1; filter: blur(0); transform: scale(1); }
         }
 
-        html.collapsed .sidebar { width: var(--sidebar-collapsed-width); }
-        html.collapsed .main-content { margin-left: var(--sidebar-collapsed-width); }
-        
-        html.collapsed .sidebar .nav-link span,
-        html.collapsed .sidebar .sidebar-text,
-        html.collapsed .sidebar .btn-text { opacity: 0; pointer-events: none; display: none; }
-
-        html.collapsed .sidebar .nav-link,
-        html.collapsed .sidebar .sidebar-brand,
-        html.collapsed .sidebar .mt-auto { justify-content: center; padding-left: 0; padding-right: 0; }
-        html.collapsed .sidebar .sidebar-brand i { margin-right: 0 !important; }
-
         .icon-collapsed { display: none; }
         .icon-expanded { display: inline-block; }
-        html.collapsed .icon-expanded { display: none; }
-        html.collapsed .icon-collapsed { display: inline-block; }
+
+        @media (min-width: 768px) {
+            html.collapsed .sidebar { width: var(--sidebar-collapsed-width); }
+            html.collapsed .main-content { margin-left: var(--sidebar-collapsed-width); }
+
+            html.collapsed .sidebar .nav-link span,
+            html.collapsed .sidebar .sidebar-text,
+            html.collapsed .sidebar .btn-text { opacity: 0; pointer-events: none; display: none; }
+
+            html.collapsed .sidebar .nav-link,
+            html.collapsed .sidebar .sidebar-brand,
+            html.collapsed .sidebar .mt-auto { justify-content: center; padding-left: 0; padding-right: 0; }
+            html.collapsed .sidebar .sidebar-brand i { margin-right: 0 !important; }
+
+            html.collapsed .icon-expanded { display: none; }
+            html.collapsed .icon-collapsed { display: inline-block; }
+        }
+
+        @media (max-width: 767.98px) {
+            .sidebar { height: 100dvh; min-height: 0; overflow-y: auto; visibility: hidden; transform: translateX(-100%); transition: transform var(--transition-speed) ease, visibility var(--transition-speed); }
+            html.sidebar-open .sidebar { visibility: visible; transform: none; }
+            html.sidebar-open body::before { content: ''; position: fixed; inset: 0; z-index: 1045; background: rgba(0, 0, 0, 0.35); }
+            .main-content { margin-left: 0; padding: 1rem; }
+            .inventory-sticky-header { position: static; margin: -1rem -1rem 0; padding: 1rem; }
+        }
 
         .btn-toggle-sidebar {
             color: var(--primary-color); background: white; border: 1px solid #e3e6f0;

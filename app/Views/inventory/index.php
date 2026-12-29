@@ -1,7 +1,7 @@
 <div class="inventory-sticky-header mb-4">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
         <div class="d-flex align-items-center order-1">
-            <button class="btn btn-toggle-sidebar shadow-sm rounded-3 flex-shrink-0" id="sidebarToggle" onclick="toggleSidebar(event)">
+            <button class="btn btn-toggle-sidebar shadow-sm rounded-3 flex-shrink-0" id="sidebarToggle" aria-label="Menu" onclick="toggleSidebar(event)">
                 <i class="bi bi-layout-sidebar fs-5 icon-expanded"></i>
                 <i class="bi bi-layout-sidebar-inset fs-5 icon-collapsed"></i>
             </button>
@@ -56,8 +56,6 @@
                   hx-push-url="true"
                   hx-indicator="#asset-table-body"
                   hx-trigger="change, submit, keyup delay:500ms from:input[name='q'], refreshTable from:body">
-                
-                <input type="hidden" name="sort" value="<?php echo esc($sort_current); ?>">
                 
                 <div class="col-md-2">
                     <select name="category" class="form-select border-0 bg-light fw-medium text-secondary">
@@ -149,7 +147,7 @@
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="<?php echo base_url('vendor/sweetalert2-11.26.43/sweetalert2.all.min.js'); ?>"></script>
 <script>
     // Bulk Delete & Select All Checkbox Handler
     document.addEventListener('change', function(e) {
@@ -189,7 +187,7 @@
 
     // Reset bulk delete button state after HTMX table swaps
     document.body.addEventListener('htmx:afterSwap', function(evt) {
-        if (evt.detail.target.id === 'asset-table-body') {
+        if (evt.detail.target?.id === 'asset-table-body') { // no target when Back restores a page
             updateBulkDeleteBtn();
         }
     });

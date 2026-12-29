@@ -37,7 +37,7 @@
         <?php if ($segment !== 'inventory'): ?>
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 mb-md-5">
             <div class="d-flex align-items-center order-1">
-                <button class="btn btn-toggle-sidebar shadow-sm rounded-3 flex-shrink-0" id="sidebarToggle" onclick="toggleSidebar(event)">
+                <button class="btn btn-toggle-sidebar shadow-sm rounded-3 flex-shrink-0" id="sidebarToggle" aria-label="Menu" onclick="toggleSidebar(event)">
                     <i class="bi bi-layout-sidebar fs-5 icon-expanded"></i>
                     <i class="bi bi-layout-sidebar-inset fs-5 icon-collapsed"></i>
                 </button>

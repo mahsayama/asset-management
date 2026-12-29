@@ -79,6 +79,15 @@ foreach (['/dashboard', '/inventory', '/tambah', '/reports', '/settings'] as $pa
     check("GET $path", call('GET', $path)[0] === 200);
 }
 
+$html = '';
+foreach (['/tambah', '/inventory', '/reports'] as $path) {
+    $html .= call('GET', $path)[1];
+}
+preg_match_all('~<(?:script|link)[^>]+(?:src|href)="([^"]+)"~', $html, $match);
+$broken = array_filter(array_unique($match[1]), static fn (string $url): bool => ! preg_match('~/((?:vendor|fonts)/.+)$~', $url, $file)
+    || call('GET', '/' . $file[1])[1] !== file_get_contents(__DIR__ . '/../public/' . $file[1]));
+check('library frontend dari server sendiri', $match[1] !== [] && $broken === []);
+
 // --- Master data ---
 $master = [];
 foreach (['kategori', 'lokasi'] as $type) {

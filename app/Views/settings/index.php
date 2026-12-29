@@ -236,7 +236,7 @@
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="<?php echo base_url('vendor/sweetalert2-11.26.43/sweetalert2.all.min.js'); ?>"></script>
 <script>
 (function () { // hx-boost reruns this script on every visit, so top-level consts would clash
     document.addEventListener('DOMContentLoaded', function() {
